@@ -1,0 +1,43 @@
+
+> ai-resume-job-platform@0.1.0 dev
+> concurrently "npm run dev --workspace server" "npm run dev --workspace client"
+
+[0] 
+[0] > server@0.1.0 dev
+[0] > nodemon src/index.js
+[0] 
+[1] 
+[1] > client@0.1.0 dev
+[1] > vite --host 0.0.0.0 --port 5173
+[1] 
+[0] [33m[nodemon] 3.1.14[39m
+[0] [33m[nodemon] to restart at any time, enter `rs`[39m
+[0] [33m[nodemon] watching path(s): *.*[39m
+[0] [33m[nodemon] watching extensions: js,mjs,cjs,json[39m
+[0] [32m[nodemon] starting `node src/index.js`[39m
+[1] [2m3:10:57 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+[1] 
+[1]   [32m[1mVITE[22m v6.4.3[39m  [2mready in [0m[1m627[22m[2m[0m ms[22m
+[1] 
+[1]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[1]   [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.29.182:[1m5173[22m/[39m
+[0] API running on http://localhost:4000
+[0] SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+[0]     at JSON.parse (<anonymous>)
+[0]     at parse (C:\Users\hp\Documents\New project 8\i-am-creating-a-ai-resume\node_modules\body-parser\lib\types\json.js:92:19)
+[0]     at C:\Users\hp\Documents\New project 8\i-am-creating-a-ai-resume\node_modules\body-parser\lib\read.js:128:18
+[0]     at AsyncResource.runInAsyncScope (node:async_hooks:228:14)
+[0]     at invokeCallback (C:\Users\hp\Documents\New project 8\i-am-creating-a-ai-resume\node_modules\raw-body\index.js:238:16)
+[0]     at done (C:\Users\hp\Documents\New project 8\i-am-creating-a-ai-resume\node_modules\raw-body\index.js:227:7)
+[0]     at IncomingMessage.onEnd (C:\Users\hp\Documents\New project 8\i-am-creating-a-ai-resume\node_modules\raw-body\index.js:287:7)
+[0]     at IncomingMessage.emit (node:events:508:28)
+[0]     at endReadableNT (node:internal/streams/readable:1729:12)
+[0]     at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+[0]   expose: true,
+[0]   statusCode: 400,
+[0]   status: 400,
+[0]   body: '{\\',
+[0]   type: 'entity.parse.failed'
+[0] }
+[1] npm run dev --workspace client exited with code 1073807364
+[0] npm run dev --workspace server exited with code 1073807364
