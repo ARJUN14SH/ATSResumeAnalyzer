@@ -1,4 +1,4 @@
-# 🚀 AI Resume Intelligence System
+# 🚀 ATS Resume Analyzer
 
 > An AI-powered Resume Analyzer and Job Matching Platform built with the MERN Stack. It evaluates resumes, calculates ATS scores, identifies skill gaps, and recommends the most relevant job roles based on candidate skills and experience.
 
