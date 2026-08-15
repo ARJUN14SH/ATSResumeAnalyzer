@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Seo } from "../components/Seo.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 
@@ -10,7 +11,7 @@ export default function Roles() {
     [search]
   );
 
-  const { data, loading } = useFetch(path, { roles: [] });
+  const { data, loading, error } = useFetch(path, { roles: [] });
 
   return (
     <>
@@ -35,7 +36,9 @@ export default function Roles() {
         />
       </section>
 
-      {loading ? (
+      {error ? (
+        <p className="error" role="alert">{error}</p>
+      ) : loading ? (
         <p>Loading roles...</p>
       ) : data.roles?.length ? (
         <div className="card-grid">
@@ -58,6 +61,9 @@ export default function Roles() {
               </div>
 
               <p className="meta">Seniority: {role.seniority}</p>
+              <Link className="text-link" to={`/roles/${role._id}`}>
+                View role details
+              </Link>
             </article>
           ))}
         </div>

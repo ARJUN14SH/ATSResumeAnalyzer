@@ -17,7 +17,7 @@ import { useAuth } from "../state/AuthContext.jsx";
 const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/resume", label: "Resume", icon: FileText },
-  { to: "/jobs", label: "Roles", icon: BriefcaseBusiness },
+  { to: "/roles", label: "Roles", icon: BriefcaseBusiness },
   { to: "/matches", label: "Matches", icon: Sparkles },
   { to: "/admin", label: "Admin", icon: Shield, admin: true }
 ];
@@ -53,6 +53,8 @@ export function Layout({ children, theme, setTheme }) {
         <div className="sidebar-footer">
           <button
             className="icon-text"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
             onClick={() =>
               setTheme(theme === "dark" ? "light" : "dark")
             }
@@ -66,6 +68,8 @@ export function Layout({ children, theme, setTheme }) {
 
           <button
             className="icon-text"
+            aria-label="Log out"
+            title="Log out"
             onClick={logout}
           >
             <LogOut size={18} />

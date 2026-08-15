@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 import { Resume } from "../models/Resume.js";
 import { Role } from "../models/Role.js";
@@ -9,17 +10,13 @@ import { buildRoleMatch } from "../services/roleMatch.service.js";
 
 const router = Router();
 
-router.post("/run", requireAuth, async (req, res) => {
-  const resume =
-    (req.body.resumeId &&
-      await Resume.findOne({
-        _id: req.body.resumeId,
-        user: req.user._id
-      })) ||
-    await Resume.findOne({
-      user: req.user._id,
-      analyzedAt: { $ne: null }
-    }).sort({ analyzedAt: -1 });
+async function selectResume(userId, resumeId) {
+  if (resumeId) return Resume.findOne({ _id: resumeId, user: userId }).catch(() => null);
+  return Resume.findOne({ user: userId, analyzedAt: { $ne: null } }).sort({ analyzedAt: -1 });
+}
+
+router.post("/run", requireAuth, asyncHandler(async (req, res) => {
+  const resume = await selectResume(req.user._id, req.body.resumeId);
 
   if (!resume?.profile) {
     return res.status(400).json({
@@ -29,9 +26,7 @@ router.post("/run", requireAuth, async (req, res) => {
 
   const roles = await Role.find();
 
-  const results = [];
-
-  for (const role of roles) {
+  const results = await Promise.all(roles.map(async (role) => {
     const match = buildRoleMatch(
       resume.profile,
       role
@@ -41,6 +36,7 @@ router.post("/run", requireAuth, async (req, res) => {
       await AnalysisResult.findOneAndUpdate(
         {
           user: req.user._id,
+          resume: resume._id,
           role: role._id
         },
         {
@@ -51,6 +47,7 @@ router.post("/run", requireAuth, async (req, res) => {
 
           roleScore: match.roleScore,
           skillScore: match.skillScore,
+          experienceBonus: match.experienceBonus,
 
           matchedSkills:
             match.matchedSkills,
@@ -74,28 +71,32 @@ router.post("/run", requireAuth, async (req, res) => {
       );
 
     await saved.populate("role");
-
-results.push(saved);
-  }
+    return saved;
+  }));
 
   results.sort(
     (a, b) => b.roleScore - a.roleScore
   );
 
-  res.json({ results });
-});
+  res.json({ results, resume: { id: resume._id, originalName: resume.originalName } });
+}));
 
-router.get("/", requireAuth, async (req, res) => {
+router.get("/", requireAuth, asyncHandler(async (req, res) => {
+  const resume = await selectResume(req.user._id, req.query.resumeId);
+
+  if (!resume) return res.json({ results: [], resume: null });
+
   const results =
     await AnalysisResult.find({
-      user: req.user._id
+      user: req.user._id,
+      resume: resume._id
     })
       .populate("role")
       .sort({
         roleScore: -1
       });
 
-  res.json({ results });
-});
+  res.json({ results, resume: { id: resume._id, originalName: resume.originalName } });
+}));
 
 export default router;

@@ -17,27 +17,45 @@ const resumeSchema = new mongoose.Schema(
 
     extractedText: String,
 
+    targetRole: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Role"
+    },
+
+    analysisStatus: {
+      type: String,
+      enum: ["uploaded", "completed", "failed"],
+      default: "uploaded"
+    },
+
     profile: {
       name: String,
       email: String,
       summary: String,
 
       atsScore: Number,
+      atsComponents: { type: Object },
 
       skills: [String],
       tools: [String],
+      softSkills: [String],
 
       industries: [String],
 
       seniority: String,
       yearsExperience: Number,
+      professionalExperience: [String],
 
       roles: [String],
 
       strengths: [String],
       gaps: [String],
 
-      recommendations: [String]
+      recommendations: [String],
+      targetRoleTitle: String,
+      scoreVersion: String,
+      processingMode: { type: String, enum: ["ai", "fallback"] },
+      model: String
     },
 
     analyzedAt: Date

@@ -5,14 +5,22 @@ import { getRoles, createRole, deleteRole } from "../api/jobs.api.js";
 export default function Admin() {
   const [roles, setRoles] = useState([]);
   const [title, setTitle] = useState("");
+  const [requiredSkills, setRequiredSkills] = useState("");
+  const [tools, setTools] = useState("");
+  const [seniority, setSeniority] = useState("Mid");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  function asList(value) {
+    return value.split(",").map((item) => item.trim()).filter(Boolean);
+  }
 
   async function loadRoles() {
     try {
       const res = await getRoles();
-      setRoles(res.roles || []);
+      setRoles(res.data.roles || []);
     } catch (err) {
-      console.log(err);
+      setError(err.response?.data?.message || err.message);
     }
   }
 
@@ -27,16 +35,22 @@ export default function Admin() {
 
     try {
       setLoading(true);
+      setError("");
 
       await createRole({
-        title
+        title,
+        requiredSkills: asList(requiredSkills),
+        tools: asList(tools),
+        seniority
       });
 
       setTitle("");
+      setRequiredSkills("");
+      setTools("");
 
       loadRoles();
     } catch (err) {
-      console.log(err);
+      setError(err.response?.data?.message || err.message);
     } finally {
       setLoading(false);
     }
@@ -50,7 +64,7 @@ export default function Admin() {
         prev.filter((role) => role._id !== id)
       );
     } catch (err) {
-      console.log(err);
+      setError(err.response?.data?.message || err.message);
     }
   }
 
@@ -78,9 +92,38 @@ export default function Admin() {
             />
           </label>
 
+          <label>
+            Required Skills
+            <input
+              value={requiredSkills}
+              onChange={(event) => setRequiredSkills(event.target.value)}
+              placeholder="React, JavaScript, TypeScript"
+              required
+            />
+          </label>
+
+          <label>
+            Tools
+            <input
+              value={tools}
+              onChange={(event) => setTools(event.target.value)}
+              placeholder="Git, Figma, Vite"
+            />
+          </label>
+
+          <label>
+            Seniority
+            <select value={seniority} onChange={(event) => setSeniority(event.target.value)}>
+              <option value="Junior">Junior</option>
+              <option value="Mid">Mid</option>
+              <option value="Senior">Senior</option>
+            </select>
+          </label>
+
           <button disabled={loading}>
             {loading ? "Creating..." : "Create Role"}
           </button>
+          {error && <p className="error" role="alert">{error}</p>}
         </form>
       </section>
 

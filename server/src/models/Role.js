@@ -15,13 +15,7 @@ const roleSchema = new mongoose.Schema(
       default: "Mid"
     },
 
-    industry: String,
-
-    weight: {
-      skills: { type: Number, default: 1 },
-      tools: { type: Number, default: 1 },
-      experience: { type: Number, default: 1 }
-    }
+    industry: String
   },
   { timestamps: true }
 );

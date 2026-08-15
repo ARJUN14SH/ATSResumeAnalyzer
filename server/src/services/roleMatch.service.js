@@ -1,82 +1,40 @@
-function normalize(arr = []) {
-  return arr.map((x) =>
-    x.toLowerCase().trim()
-  );
+import { normalizeSkillList } from "./skillExtractor.service.js";
+
+function overlap(candidate = [], requirements = []) {
+  const candidateSet = new Set(normalizeSkillList(candidate).map((item) => item.toLowerCase()));
+  return normalizeSkillList(requirements).filter((item) => candidateSet.has(item.toLowerCase()));
 }
 
-function overlap(a = [], b = []) {
-  const setA = new Set(normalize(a));
-
-  return b.filter((x) =>
-    setA.has(x.toLowerCase())
-  );
+function experienceAlignment(yearsExperience = 0, seniority = "Junior") {
+  if (seniority === "Senior") return yearsExperience >= 5 ? 10 : 0;
+  if (seniority === "Mid") return yearsExperience >= 2 ? (yearsExperience >= 5 ? 7 : 10) : 0;
+  return yearsExperience <= 2 ? 10 : 5;
 }
 
-export function buildRoleMatch(
-  profile,
-  role
-) {
-  const candidateSkills = [
+export function buildRoleMatch(profile, role) {
+  const candidateSkills = normalizeSkillList([
     ...(profile.skills || []),
     ...(profile.tools || [])
-  ];
+  ]);
 
-  const roleRequirements = [
+  const roleRequirements = normalizeSkillList([
     ...(role.requiredSkills || []),
     ...(role.tools || [])
-  ];
+  ]);
 
-  const matchedSkills = overlap(
-    candidateSkills,
-    roleRequirements
-  );
-
-  const missingSkills =
-    roleRequirements.filter(
-      (skill) =>
-        !matchedSkills.some(
-          (m) =>
-            m.toLowerCase() ===
-            skill.toLowerCase()
-        )
-    );
-
-  const skillScore =
-    roleRequirements.length === 0
-      ? 0
-      : Math.round(
-          (matchedSkills.length /
-            roleRequirements.length) *
-            100
-        );
-
-  let experienceBonus = 0;
-
-  if (
-    role.seniority === "Senior" &&
-    profile.yearsExperience >= 5
-  )
-    experienceBonus = 10;
-
-  if (
-    role.seniority === "Mid" &&
-    profile.yearsExperience >= 2
-  )
-    experienceBonus = 10;
-
-  if (
-    role.seniority === "Junior"
-  )
-    experienceBonus = 10;
-
-  const roleScore = Math.min(
-    100,
-    skillScore + experienceBonus
-  );
+  const matchedSkills = overlap(candidateSkills, roleRequirements);
+  const matchedSet = new Set(matchedSkills.map((item) => item.toLowerCase()));
+  const missingSkills = roleRequirements.filter((skill) => !matchedSet.has(skill.toLowerCase()));
+  const skillScore = roleRequirements.length === 0
+    ? 0
+    : Math.round((matchedSkills.length / roleRequirements.length) * 100);
+  const experienceBonus = experienceAlignment(profile.yearsExperience, role.seniority);
+  const roleScore = Math.min(100, skillScore + experienceBonus);
 
   return {
     roleScore,
     skillScore,
+    experienceBonus,
     matchedSkills,
     missingSkills
   };

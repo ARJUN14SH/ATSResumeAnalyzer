@@ -9,6 +9,7 @@ export function useFetch(path, fallback) {
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setError("");
     api(path)
       .then((result) => alive && setData(result))
       .catch((err) => alive && setError(err.message))

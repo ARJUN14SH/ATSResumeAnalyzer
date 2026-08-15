@@ -24,6 +24,7 @@ const analysisSchema = new mongoose.Schema(
 
     roleScore: { type: Number, required: true },
     skillScore: { type: Number, required: true },
+    experienceBonus: { type: Number, default: 0 },
 
     matchedSkills: [{ type: String }],
     missingSkills: [{ type: String }],
@@ -35,7 +36,7 @@ const analysisSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-analysisSchema.index({ user: 1, role: 1 }, { unique: true });
+analysisSchema.index({ user: 1, resume: 1, role: 1 }, { unique: true });
 
 export const AnalysisResult = mongoose.model(
   "AnalysisResult",

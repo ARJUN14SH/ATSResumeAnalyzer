@@ -6,6 +6,8 @@ import { connectDb, disconnectDb } from "./lib/db.js";
 // MODELS
 import { User } from "./models/User.js";
 import { Role } from "./models/Role.js";
+import { Resume } from "./models/Resume.js";
+import { AnalysisResult } from "./models/AnalysisResult.js";
 
 
 // ================= CONNECT =================
@@ -14,7 +16,9 @@ await connectDb();
 // ================= CLEAN =================
 await Promise.all([
   User.deleteMany({}),
-  Role.deleteMany({})
+  Role.deleteMany({}),
+  Resume.deleteMany({}),
+  AnalysisResult.deleteMany({})
 ]);
 
 // ================= USERS =================

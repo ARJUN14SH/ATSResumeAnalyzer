@@ -7,7 +7,7 @@ import { useAuth } from "./state/AuthContext.jsx";
 import Admin from "./pages/Admin.jsx";
 import Auth from "./pages/Auth.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
-import JobDetail from "./pages/JobDetail.jsx";
+import RoleDetail from "./pages/RoleDetail.jsx";
 import Roles from "./pages/Roles.jsx";
 import Matches from "./pages/Matches.jsx";
 import Resume from "./pages/Resume.jsx";
@@ -81,14 +81,16 @@ export default function App() {
                 />
 
                 <Route
-                  path="/jobs"
+                  path="/roles"
                   element={<Roles />}
                 />
 
                 <Route
-                  path="/jobs/:id"
-                  element={<JobDetail />}
+                  path="/roles/:id"
+                  element={<RoleDetail />}
                 />
+
+                <Route path="/jobs" element={<Navigate to="/roles" replace />} />
 
                 <Route
                   path="/admin"

@@ -18,7 +18,7 @@ export default function Auth() {
       if (mode === "login") await login(form.email, form.password);
       else await register(form.name, form.email, form.password);
     } catch (err) {
-      setError(err.message);
+      setError(err.response?.data?.message || err.message);
     }
   }
 
@@ -28,7 +28,7 @@ export default function Auth() {
         <div className="brand auth-brand"><span className="brand-mark"><Rocket size={17} /></span> RocketMatch <span className="beta">Beta</span></div>
         <p className="eyebrow">Candidate intelligence</p>
         <h1>Resume-ready roles with signal, context, and momentum.</h1>
-        <p>Upload your resume, tune your preferences, and discover jobs ranked by fit, skills, and career signal.</p>
+        <p>Select a target role, analyze your resume, and discover career paths ranked by skills and experience alignment.</p>
         <div className="auth-signal-card" aria-hidden="true">
           <span className="orb"></span>
           <small>The fit report</small>
@@ -43,9 +43,20 @@ export default function Auth() {
       <form className="auth-card" onSubmit={submit}>
         <Sparkles />
         <h2>{mode === "login" ? "Welcome back" : "Create account"}</h2>
-        {mode === "register" && <input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}
-        <input placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        {mode === "register" && (
+          <label>
+            Name
+            <input autoComplete="name" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </label>
+        )}
+        <label>
+          Email
+          <input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </label>
+        <label>
+          Password
+          <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="Enter your password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        </label>
         {error && <p className="error">{error}</p>}
         <button>{mode === "login" ? "Log in" : "Sign up"}</button>
         <button type="button" className="ghost" onClick={() => setMode(mode === "login" ? "register" : "login")}>
